@@ -40,6 +40,7 @@ void addTransaction(const char type[], double amount);
 void showTransactions(void);
 void changePIN(void);
 void miniStatement(void);
+void showAnalytics(void);
 void printReceipt(int id, const char type[], double amount);
 void showATMStatus(void);
 void saveData(void);
@@ -262,6 +263,7 @@ void showMenu(void)
     printf("6. Mini Statement\n");
     printf("7. ATM Cash Status\n");
     printf("8. Exit\n");
+    printf("9. Financial Analytics\n");
     printf("========================================\n");
 }
 
@@ -547,6 +549,78 @@ void miniStatement(void)
     printf("========================================\n");
 }
 
+// Financial analytics dashboard
+void showAnalytics(void)
+{
+    double totalDeposits = 0;
+    double totalWithdrawals = 0;
+    double largestDeposit = 0;
+    double largestWithdrawal = 0;
+    double totalVolume;
+    double average = 0;
+
+    int depositCount = 0;
+    int withdrawalCount = 0;
+
+    for (int i = 0; i < transactionCount; i++)
+    {
+        double amount = transactions[i].amount;
+
+        if (strcmp(transactions[i].type, "Deposit") == 0)
+        {
+            totalDeposits += amount;
+            depositCount++;
+
+            if (amount > largestDeposit)
+                largestDeposit = amount;
+        }
+        else if (strcmp(transactions[i].type, "Withdrawal") == 0)
+        {
+            totalWithdrawals += amount;
+            withdrawalCount++;
+
+            if (amount > largestWithdrawal)
+                largestWithdrawal = amount;
+        }
+    }
+
+    int totalCount = depositCount + withdrawalCount;
+    totalVolume = totalDeposits + totalWithdrawals;
+
+    if (totalCount > 0)
+        average = totalVolume / totalCount;
+
+    printf("\n");
+    printf("============================================\n");
+    printf("          C BANK FINANCIAL ANALYTICS\n");
+    printf("============================================\n");
+
+    printf("\nTRANSACTION OVERVIEW\n");
+    printf("--------------------------------------------\n");
+    printf("Total Transactions     : %d\n", totalCount);
+    printf("Deposit Transactions   : %d\n", depositCount);
+    printf("Withdrawal Transactions: %d\n", withdrawalCount);
+
+    printf("\nFINANCIAL SUMMARY\n");
+    printf("--------------------------------------------\n");
+    printf("Total Deposits         : Rs. %.2f\n", totalDeposits);
+    printf("Total Withdrawals      : Rs. %.2f\n", totalWithdrawals);
+    printf("Net Cash Flow          : Rs. %.2f\n",
+           totalDeposits - totalWithdrawals);
+    printf("Total Transaction Vol. : Rs. %.2f\n", totalVolume);
+    printf("Average Transaction    : Rs. %.2f\n", average);
+
+    printf("\nTRANSACTION HIGHLIGHTS\n");
+    printf("--------------------------------------------\n");
+    printf("Largest Deposit        : Rs. %.2f\n", largestDeposit);
+    printf("Largest Withdrawal     : Rs. %.2f\n", largestWithdrawal);
+
+    printf("\nACCOUNT OVERVIEW\n");
+    printf("--------------------------------------------\n");
+    printf("Current Balance        : Rs. %.2f\n", balance);
+    printf("============================================\n");
+}
+
 // Main function
 int main(void)
 {
@@ -593,6 +667,10 @@ int main(void)
 
             case 7:
                 showATMStatus();
+                break;
+
+            case 9:
+                showAnalytics();
                 break;
 
             case 8:
